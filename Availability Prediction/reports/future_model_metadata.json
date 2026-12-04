@@ -1,0 +1,52 @@
+{
+  "model_path": "models/parking_future.pkl",
+  "algorithm": "RandomForestRegressor",
+  "features": [
+    "hour",
+    "minute",
+    "day_of_week",
+    "is_weekend",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos"
+  ],
+  "splits": {
+    "train": 25173,
+    "val": 4311,
+    "test": 5632
+  },
+  "evaluation": {
+    "day_hour_baseline_val": {
+      "mae": 0.21031,
+      "rmse": 0.24363,
+      "r2": 0.22667,
+      "mae_pct_points": 21.031
+    },
+    "day_hour_baseline_test": {
+      "mae": 0.19566,
+      "rmse": 0.23145,
+      "r2": 0.22814,
+      "mae_pct_points": 19.566
+    },
+    "linear_regression_val": {
+      "mae": 0.21028,
+      "rmse": 0.24441,
+      "r2": 0.22171,
+      "mae_pct_points": 21.028
+    },
+    "random_forest_val": {
+      "mae": 0.20909,
+      "rmse": 0.24272,
+      "r2": 0.23241,
+      "mae_pct_points": 20.909
+    },
+    "random_forest_test": {
+      "mae": 0.19895,
+      "rmse": 0.23623,
+      "r2": 0.19597,
+      "mae_pct_points": 19.895
+    }
+  },
+  "limitations": "Trained on UCI Parking Birmingham (Oct-Dec 2016, hours 07:00-16:59). Historical-pattern estimate only."
+}

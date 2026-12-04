@@ -1,0 +1,40 @@
+{
+  "busiest_hour": {
+    "hour": 14,
+    "avg_occupancy_pct": 59.85
+  },
+  "least_busy_hour": {
+    "hour": 7,
+    "avg_occupancy_pct": 20.98
+  },
+  "busiest_day": {
+    "day": "Thursday",
+    "avg_occupancy_pct": 54.33
+  },
+  "least_busy_day": {
+    "day": "Sunday",
+    "avg_occupancy_pct": 34.2
+  },
+  "weekday_avg_occupancy_pct": 52.83,
+  "weekend_avg_occupancy_pct": 38.11,
+  "peak_hours_above_50pct": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "thresholds": {
+    "Low": "<30%",
+    "Moderate": "30%-<60%",
+    "High": "60%-<85%",
+    "Very High": ">=85%"
+  },
+  "demand_level_distribution": {
+    "Moderate": 11399,
+    "Low": 10762,
+    "High": 8712,
+    "Very High": 4243
+  }
+}

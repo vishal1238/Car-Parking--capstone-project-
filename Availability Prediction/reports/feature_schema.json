@@ -1,0 +1,51 @@
+{
+  "feature_columns": [
+    "occupancy_rate",
+    "hour",
+    "minute",
+    "day_of_week",
+    "is_weekend",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos"
+  ],
+  "targets": [
+    "target_occupancy_30min",
+    "target_occupancy_60min"
+  ],
+  "tolerance_minutes": 5,
+  "split_strategy": "Chronological 70% train / 15% val / 15% test with strict target_timestamp boundary",
+  "horizons": {
+    "30min": {
+      "matched_records": 31327,
+      "removed_records": 3789,
+      "train": 22597,
+      "val": 3792,
+      "test": 4938,
+      "bounds": {
+        "t_min": "2016-10-04 07:59:00",
+        "train_end": "2016-11-26 18:25:48",
+        "val_end": "2016-12-08 05:14:24",
+        "t_max": "2016-12-19 16:03:00"
+      }
+    },
+    "60min": {
+      "matched_records": 23944,
+      "removed_records": 11172,
+      "train": 17139,
+      "val": 3067,
+      "test": 3738,
+      "bounds": {
+        "t_min": "2016-10-04 07:59:00",
+        "train_end": "2016-11-26 18:02:00",
+        "val_end": "2016-12-08 04:45:30",
+        "t_max": "2016-12-19 15:29:00"
+      }
+    }
+  },
+  "inference_input_requirements": {
+    "occupancy_rate": "float in [0.0, 1.0] (current_occupancy / total_capacity)",
+    "timestamp": "ISO-8601 datetime string (used to derive hour, minute, day_of_week, is_weekend, sin/cos)"
+  }
+}

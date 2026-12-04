@@ -1,0 +1,12 @@
+node_modules/
+
+server/.env
+client/.env
+
+dist/
+
+.venv/
+__pycache__/
+.pytest_cache/
+*.zip
+client/dist/

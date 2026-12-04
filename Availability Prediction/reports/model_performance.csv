@@ -1,0 +1,11 @@
+horizon,model,split,mae,rmse,r2,mae_pct_points
+30min,Persistence,val,0.03991,0.05591,0.95725,3.991
+30min,Persistence,test,0.03713,0.05291,0.95664,3.713
+30min,LinearRegression,val,0.02484,0.03684,0.98143,2.484
+30min,RandomForest,val,0.02019,0.03151,0.98642,2.019
+30min,RandomForest (Selected),test,0.02218,0.03364,0.98247,2.218
+60min,Persistence,val,0.07631,0.106,0.84026,7.631
+60min,Persistence,test,0.07018,0.10028,0.8414,7.018
+60min,LinearRegression,val,0.04456,0.06697,0.93624,4.456
+60min,RandomForest,val,0.03548,0.0567,0.95429,3.548
+60min,RandomForest (Selected),test,0.03931,0.06051,0.94226,3.931

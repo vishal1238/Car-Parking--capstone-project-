@@ -1,0 +1,58 @@
+{
+  "feature_columns": [
+    "occupancy_rate",
+    "hour",
+    "minute",
+    "day_of_week",
+    "is_weekend",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos"
+  ],
+  "training_date_range": "2016-10-04 to 2016-12-19 (Birmingham dataset)",
+  "supported_observation_hours": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "parknova_capacities": {
+    "total": 108,
+    "basement": 36,
+    "ground": 36,
+    "first": 36
+  },
+  "models": {
+    "30min": {
+      "path": "models/parking_30min.pkl",
+      "selected_model": "RandomForest",
+      "rf_params": {
+        "n_estimators": 200,
+        "max_depth": 12,
+        "min_samples_leaf": 5
+      }
+    },
+    "60min": {
+      "path": "models/parking_60min.pkl",
+      "selected_model": "RandomForest",
+      "rf_params": {
+        "n_estimators": 200,
+        "max_depth": 12,
+        "min_samples_leaf": 5
+      }
+    }
+  },
+  "library_versions": {
+    "scikit_learn": "1.9.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "joblib": "1.6.0"
+  }
+}
