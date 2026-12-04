@@ -281,8 +281,8 @@ stop.bat
 | `ML_API_URL` | FastAPI ML service base URL | `http://127.0.0.1:8000` |
 | `IOT_DEVICE_KEY` | Shared API key for ESP32 devices | `replace-with-a-strong-esp32-device-key` |
 | `IOT_STALE_MS` | Threshold before marking an IoT device stale | `90000` |
-| `ADMIN_EMAIL` | Seeded admin login email | `admin@smartpark.com` |
-| `ADMIN_PASSWORD` | Seeded admin password | `Admin@123456` |
+| `ADMIN_EMAIL` | Seeded admin login email | `adminlogin@smartpark.com` |
+| `ADMIN_PASSWORD` | Seeded admin password | `Admin@123xyz` |
 | `ADMIN_NAME` | Seeded admin display name | `SmartPark Admin` |
 | `GEMINI_API_KEY` | Google Gemini key for RAG embeddings & answers | *(optional)* |
 | `RAZORPAY_KEY_ID` | Razorpay Key ID for checkout | *(optional)* |
