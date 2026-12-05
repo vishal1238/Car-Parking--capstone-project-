@@ -240,6 +240,10 @@ export async function answerUserQuestion(question, history = []) {
   }
 
   const queryTokens = tokenize(cleanQuestion);
+  const queryBigrams = [];
+  for (let i = 0; i + 1 < queryTokens.length; i++) {
+    queryBigrams.push(queryTokens[i] + queryTokens[i + 1]);
+  }
   const queryEmbedding = await generateEmbedding(cleanQuestion);
 
   const scored = chunks
@@ -251,8 +255,15 @@ export async function answerUserQuestion(question, history = []) {
 
       const chunkTokens = chunk.tokens || [];
       const chunkTokenSet = new Set(chunkTokens);
-      const matchedCount = queryTokens.filter((t) => chunkTokenSet.has(t)).length;
-      const coverage = queryTokens.length ? matchedCount / queryTokens.length : 0;
+      for (let i = 0; i + 1 < chunkTokens.length; i++) {
+        chunkTokenSet.add(chunkTokens[i] + chunkTokens[i + 1]);
+      }
+
+      const allQueryTerms = [...queryTokens, ...queryBigrams];
+      const matchedCount = allQueryTerms.filter((t) => chunkTokenSet.has(t)).length;
+      const coverage = queryTokens.length
+        ? Math.min(1, matchedCount / queryTokens.length)
+        : 0;
       const tokScore = tokenCosine(queryTokens, chunkTokens);
       const lexicalScore = coverage * 0.65 + tokScore * 0.35;
 

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
+import zlib from "node:zlib";
 import { calculatePrice } from "../services/pricingService.js";
 import { verifyRazorpaySignature } from "../services/razorpayService.js";
 import {
@@ -183,4 +184,31 @@ test("Turnstile middleware rejects missing token when secret is configured", asy
   process.env.TURNSTILE_SECRET_KEY = prevSecret ?? "";
   assert.equal(calledNext, false);
   assert.equal(statusCode, 400);
+});
+
+test("PDF text extraction decodes ASCII85 + FlateDecode streams", () => {
+  const content = "BT /F1 12 Tf (Park Nova) Tj T* (guidelines) Tj ET";
+  const deflated = zlib.deflateSync(Buffer.from(content, "latin1"));
+  let ascii85 = "";
+  for (let i = 0; i < deflated.length; i += 4) {
+    const chunk = deflated.subarray(i, i + 4);
+    const pad = 4 - chunk.length;
+    let val = 0;
+    for (let j = 0; j < 4; j++) {
+      val = val * 256 + (j < chunk.length ? chunk[j] : 0);
+    }
+    const chars = [];
+    for (let j = 4; j >= 0; j--) {
+      chars[j] = String.fromCharCode((val % 85) + 33);
+      val = Math.floor(val / 85);
+    }
+    ascii85 += chars.slice(0, 5 - pad).join("");
+  }
+  const pdf = Buffer.from(
+    `%PDF-1.4\n1 0 obj\n<< /Filter [ /ASCII85Decode /FlateDecode ] /Length ${ascii85.length + 2} >>\nstream\n${ascii85}~>\nendstream\nendobj\n%%EOF`,
+    "latin1"
+  );
+  const pages = extractPagesFromPdfBuffer(pdf);
+  assert.equal(pages.length, 1);
+  assert.equal(pages[0].text, "Park Nova guidelines");
 });

@@ -2,12 +2,96 @@ import zlib from "node:zlib";
 
 function decodePdfLiteral(raw) {
   return raw
+    .replace(/\\([0-7]{1,3})/g, (_, oct) => String.fromCharCode(parseInt(oct, 8)))
+    .replace(/\\\r?\n/g, "")
     .replace(/\\n/g, "\n")
     .replace(/\\r/g, " ")
     .replace(/\\t/g, " ")
     .replace(/\\\(/g, "(")
     .replace(/\\\)/g, ")")
     .replace(/\\\\/g, "\\");
+}
+
+function decodeAscii85(buffer) {
+  const text = buffer
+    .toString("latin1")
+    .replace(/^<~/, "")
+    .replace(/~>[\s\S]*$/, "")
+    .replace(/\s+/g, "");
+
+  const out = [];
+  let i = 0;
+  while (i < text.length) {
+    if (text[i] === "z") {
+      out.push(0, 0, 0, 0);
+      i += 1;
+      continue;
+    }
+    const group = text.slice(i, i + 5);
+    const len = group.length;
+    if (len < 2) break;
+    const padded = group.padEnd(5, "u");
+    let value = 0;
+    for (let j = 0; j < 5; j++) {
+      const code = padded.charCodeAt(j) - 33;
+      if (code < 0 || code > 84) return buffer;
+      value = value * 85 + code;
+    }
+    const bytes = [
+      (value >>> 24) & 0xff,
+      (value >>> 16) & 0xff,
+      (value >>> 8) & 0xff,
+      value & 0xff
+    ];
+    for (let j = 0; j < len - 1; j++) {
+      out.push(bytes[j]);
+    }
+    i += len;
+  }
+  return Buffer.from(out);
+}
+
+function decodeAsciiHex(buffer) {
+  const hex = buffer
+    .toString("latin1")
+    .replace(/>[\s\S]*$/, "")
+    .replace(/[^0-9a-fA-F]/g, "");
+  const padded = hex.length % 2 === 1 ? `${hex}0` : hex;
+  return Buffer.from(padded, "hex");
+}
+
+function decodePdfStream(streamBytes, dictText) {
+  const filterArrayMatch = /\/Filter\s*\[([^\]]+)\]/.exec(dictText);
+  const singleFilterMatch = /\/Filter\s*\/([A-Za-z0-9]+)/.exec(dictText);
+  const filters = filterArrayMatch
+    ? [...filterArrayMatch[1].matchAll(/\/([A-Za-z0-9]+)/g)].map((m) => m[1])
+    : singleFilterMatch
+      ? [singleFilterMatch[1]]
+      : [];
+
+  let data = streamBytes;
+  if (filters.length) {
+    for (const filter of filters) {
+      try {
+        if (filter === "ASCII85Decode") {
+          data = decodeAscii85(data);
+        } else if (filter === "ASCIIHexDecode") {
+          data = decodeAsciiHex(data);
+        } else if (filter === "FlateDecode") {
+          data = zlib.inflateSync(data);
+        }
+      } catch {
+        return streamBytes.toString("latin1");
+      }
+    }
+    return data.toString("latin1");
+  }
+
+  try {
+    return zlib.inflateSync(streamBytes).toString("latin1");
+  } catch {
+    return streamBytes.toString("latin1");
+  }
 }
 
 function hexToUtf16String(hex) {
@@ -80,7 +164,7 @@ function buildFontCMapIndex(rawPdf) {
   const objStreamText = new Map();
   const objDicts = new Map();
 
-  const objRegex = /(\d+)\s+0\s+obj\b([\s\S]*?)endobj/g;
+  const objRegex = /(\d+)\s+\d+\s+obj\b([\s\S]*?)endobj/g;
   for (const match of rawPdf.matchAll(objRegex)) {
     const objId = match[1];
     const body = match[2];
@@ -88,12 +172,9 @@ function buildFontCMapIndex(rawPdf) {
 
     const streamMatch = /stream\r?\n([\s\S]*?)\r?\n?endstream/.exec(body);
     if (streamMatch) {
+      const dictText = body.slice(0, streamMatch.index);
       const streamBytes = Buffer.from(streamMatch[1], "latin1");
-      try {
-        objStreamText.set(objId, zlib.inflateSync(streamBytes).toString("latin1"));
-      } catch {
-        objStreamText.set(objId, streamBytes.toString("latin1"));
-      }
+      objStreamText.set(objId, decodePdfStream(streamBytes, dictText));
     }
   }
 
@@ -127,7 +208,7 @@ function extractTextFromContentStream(streamText, fontNameToCMap) {
   let activeFont = null;
 
   const tokenRegex =
-    /\/(F[A-Za-z0-9_]+)\s+[\d.]+\s+Tf|([-\d.]+)\s+([-\d.]+)\s+Td|\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*Tj|<([0-9a-fA-F\s]+)>\s*Tj|\[(.*?)\]\s*TJ|\bT\*\b/gs;
+    /\/(F[A-Za-z0-9_]+)\s+[\d.]+\s+Tf|([-\d.]+)\s+([-\d.]+)\s+Td|\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*Tj|<([0-9a-fA-F\s]+)>\s*Tj|\[(.*?)\]\s*TJ|\bT\*|\bBT\b/gs;
 
   for (const m of streamText.matchAll(tokenRegex)) {
     if (m[1]) {
@@ -135,7 +216,7 @@ function extractTextFromContentStream(streamText, fontNameToCMap) {
     } else if (m[2] !== undefined && m[3] !== undefined) {
       const dy = parseFloat(m[3]);
       if (Math.abs(dy) > 0.5) parts.push(" ");
-    } else if (m[0] === "T*") {
+    } else if (m[0] === "T*" || m[0] === "BT") {
       parts.push(" ");
     } else if (m[4] !== undefined) {
       parts.push(decodePdfLiteral(m[4]));
